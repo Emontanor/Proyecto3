@@ -1,0 +1,8 @@
+rule,rows_removed,rows_remaining
+Remove duplicates,24,69976
+60 <= ap_hi <= 250,228,69748
+40 <= ap_lo <= 200,997,68751
+ap_lo < ap_hi,103,68648
+120 <= height <= 220,50,68598
+30 <= weight <= 200,6,68592
+13 <= bmi <= 60,27,68565

@@ -1,0 +1,16 @@
+{
+  "model": "Random Forest",
+  "best_params": {
+    "max_depth": 12,
+    "min_samples_leaf": 50,
+    "n_estimators": 100
+  },
+  "cv_roc_auc": 0.8006,
+  "train_accuracy": 0.7445,
+  "accuracy": 0.7319,
+  "precision": 0.7505,
+  "recall": 0.6862,
+  "f1": 0.7169,
+  "roc_auc": 0.7995,
+  "train_time_s": 0.38
+}

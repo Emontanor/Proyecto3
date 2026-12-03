@@ -1,0 +1,4 @@
+model,type,features,interpretability,accuracy,precision,recall,f1,roc_auc,train_time_s
+Random Forest,Supervised,12,Low-Medium,0.7319,0.7505,0.6862,0.7169,0.7995,0.38
+Logistic Regression,Supervised,12,High,0.7252,0.7485,0.6697,0.7069,0.7888,0.27
+K-Means,Unsupervised,6,High (profiles),0.7018,0.7412,0.6105,0.6695,0.7119,0.86

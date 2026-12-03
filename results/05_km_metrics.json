@@ -1,0 +1,23 @@
+{
+  "model": "K-Means",
+  "best_params": {
+    "k": 3,
+    "features": [
+      "age",
+      "ap_hi",
+      "ap_lo",
+      "bmi",
+      "cholesterol",
+      "gluc"
+    ]
+  },
+  "silhouette_test": 0.2742,
+  "ari": 0.1474,
+  "nmi": 0.1155,
+  "accuracy": 0.7018,
+  "precision": 0.7412,
+  "recall": 0.6105,
+  "f1": 0.6695,
+  "roc_auc": 0.7119,
+  "train_time_s": 0.86
+}

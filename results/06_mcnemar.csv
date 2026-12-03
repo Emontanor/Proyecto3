@@ -1,0 +1,4 @@
+model_A,model_B,A_right_B_wrong,A_wrong_B_right,p_value,significant_5%
+Random Forest,Logistic Regression,475,384,0.0021171874438851985,True
+Random Forest,K-Means,1004,592,4.382780348961868e-25,True
+Logistic Regression,K-Means,960,639,9.812667467722826e-16,True

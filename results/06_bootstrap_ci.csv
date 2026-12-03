@@ -1,0 +1,7 @@
+model,metric,value,ci_low,ci_high
+Random Forest,accuracy,0.7319,0.7243,0.7389
+Random Forest,roc_auc,0.7995,0.792,0.8066
+Logistic Regression,accuracy,0.7252,0.7178,0.7322
+Logistic Regression,roc_auc,0.7888,0.7815,0.7959
+K-Means,accuracy,0.7018,0.6939,0.7086
+K-Means,roc_auc,0.7119,0.7042,0.7187
