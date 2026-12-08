@@ -49,8 +49,10 @@ predictor más fuerte. Nos quedamos con 68,565 pacientes."
 **Diapositiva 4 – B (60 s)** – figura `03_feature_importance.png`
 "Nuestro primer modelo es Random Forest. Entrena muchos árboles de decisión, cada uno con una
 muestra aleatoria de pacientes y un subconjunto aleatorio de variables, y promedia sus votos.
-Esto reduce el sobreajuste de un solo árbol. Tras ajustarlo con validación cruzada de 5
-particiones llegó a 73.2% de exactitud y un AUC de 0.80, casi sin sobreajuste. La importancia
+Esto reduce el sobreajuste de un solo árbol. Probamos 18 combinaciones de hiperparámetros, como
+la profundidad de los árboles, con validación cruzada de 5 particiones dentro del
+entrenamiento; el conjunto de prueba solo se usó al final. Llegó a 73.2% de exactitud y un AUC
+de 0.80, casi sin sobreajuste. La importancia
 de variables muestra la presión sistólica como factor dominante, luego el colesterol y la
 edad. La presión diastólica y el IMC parecen importantes al principio, pero la importancia por
 permutación muestra que son redundantes con la sistólica y el peso."
@@ -97,7 +99,12 @@ entre exactitud e interpretabilidad. ¡Gracias!"
 | ¿Por qué este conjunto de datos? | ≥ 50 mil registros (70 mil), estructura limpia, objetivo balanceado, relevancia médica |
 | ¿Por qué eliminar y no corregir atípicos? | Corregir exige adivinar; solo afectaba al 2% |
 | ¿Por qué división estratificada y misma semilla? | Mismo balance en entrenamiento y prueba; comparación justa |
-| ¿Qué es la validación cruzada? | 5 rotaciones entrenar/validar dentro del entrenamiento para elegir hiperparámetros |
+| ¿Qué es un hiperparámetro? | Ajuste que fijamos antes de entrenar (C, max_depth, k); controla la complejidad. Los parámetros (β, cortes, centroides) los aprende el modelo |
+| ¿Qué es la validación cruzada? | 5 rotaciones entrenar/validar dentro del entrenamiento para elegir hiperparámetros; mismas particiones para todas las combinaciones |
+| ¿Cuántas pruebas se hicieron? | RF: 18 combinaciones × 5 = 90 entrenamientos; RL: 7 valores de C × 5 = 35 |
+| ¿Cómo eligieron los valores candidatos? | De muy restringido a casi sin restricción, con saltos grandes; C en escala logarítmica porque su efecto es multiplicativo |
+| ¿Por qué no elegir con el conjunto de prueba? | Dejaría de representar pacientes nuevos y el resultado sería optimista; se usó una sola vez al final |
+| ¿El AUC de CV y el de prueba son lo mismo? | No: el de CV (sobre 1/5 del entrenamiento) elige; el de prueba (20% guardado) reporta. Casi coinciden (0.8006 vs 0.7995) |
 | ¿Por qué RF no necesita escalado? | Los árboles comparan una variable con un umbral; las unidades no importan |
 | ¿Qué es la impureza de Gini? | $1-\sum p_c^2$; 0 = nodo puro, 0.5 = 50/50 |
 | ¿Por qué muchos árboles superan a uno? | Promediar árboles decorrelacionados reduce la varianza |

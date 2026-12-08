@@ -102,6 +102,65 @@ La **búsqueda en malla** (`GridSearchCV`) evalúa todas las combinaciones de un
 hiperparámetros con CV y se queda con la mejor, que luego se reentrena con todo el
 entrenamiento. Se usó **ROC-AUC** como métrica de selección (ver §3.6).
 
+#### Parámetros vs hiperparámetros
+
+| | Parámetro | Hiperparámetro |
+|---|---|---|
+| Quién lo decide | El algoritmo, aprendiéndolo de los datos | Nosotros, antes de entrenar |
+| Ejemplos | β de la RL, cortes de cada árbol, centroides | `C`, `max_depth`, `min_samples_leaf`, `n_estimators`, `k` |
+| Cómo se obtiene | Entrenando (`fit`) | Probando valores con CV |
+
+Los hiperparámetros controlan **la complejidad del modelo** (equilibrio sobreajuste–subajuste).
+No se pueden elegir con el error de entrenamiento, porque este siempre premia el modelo más
+complejo (memorizar da 100%). Tampoco con el conjunto de prueba, porque entonces la prueba
+dejaría de representar "pacientes nuevos" y el resultado final sería optimista.
+
+#### Cómo funciona en el proyecto
+
+- Las **5 particiones son idénticas para todas las combinaciones** (`StratifiedKFold` con
+  `random_state=42`), así una combinación gana por sus hiperparámetros y no por la suerte de los
+  pacientes que le tocaron. Cada partición mantiene ≈ 49.5% de enfermos (estratificada).
+- **Random Forest:** 2 × 3 × 3 = 18 combinaciones × 5 rondas = **90 entrenamientos** (56 s).
+  **Regresión Logística:** 7 valores de C × 5 rondas = **35 entrenamientos**.
+- Se ajustaron solo los hiperparámetros que más controlan la complejidad; los demás quedaron
+  por defecto (`max_features="sqrt"`, criterio Gini, penalización L2).
+- **K-Means** no tiene etiquetas, así que su `k` se eligió con codo y silueta (§6.6), no con CV.
+
+#### Cómo se eligieron los valores candidatos
+
+No hay una fórmula; se siguen criterios prácticos:
+
+- **Cubrir de simple a complejo:** un valor muy restrictivo, uno intermedio y uno casi sin
+  restricción. `max_depth`: 8, 12, `None`; `min_samples_leaf`: 1 (por defecto), 10, 50.
+- **Saltos grandes:** primero se busca la zona del óptimo, no el decimal exacto.
+- **`n_estimators` solo 100 y 200:** más árboles casi nunca empeoran, solo estabilizan y tardan
+  más; pasados unos cientos la mejora es mínima.
+- **Regresión Logística en escala logarítmica:** $C \in \{10^{-4}, 10^{-3}, \dots, 10^{2}\}$.
+  $C$ actúa de forma multiplicativa, así que pasar de 0.001 a 0.01 cambia tanto como pasar de
+  10 a 100; una escala lineal (1, 2, 3…) desperdiciaría pruebas.
+- **Costo:** cada combinación extra son 5 entrenamientos más.
+
+**¿Era suficiente la malla?** El ganador de RF quedó en un extremo (`min_samples_leaf = 50`),
+lo que podría sugerir buscar más allá; pero las 5 mejores combinaciones empataron (diferencias
+de 0.0001 con desviación 0.002), así que ampliar la malla ganaría una cantidad despreciable.
+En RL, el AUC fue plano para todo $C \ge 0.01$.
+
+#### AUC de validación vs AUC de prueba
+
+```
+68,565 pacientes
+├── 80% entrenamiento (54,852)
+│     └── CV: en cada ronda entrena con 4/5 (~43,900) y mide el AUC en el 1/5 restante (~10,970)
+│           → AUC de CV: sirve para ELEGIR hiperparámetros
+└── 20% prueba (13,713): no participa en la CV
+      → AUC de prueba: se calcula UNA vez al final para REPORTAR el desempeño
+```
+
+- El AUC no mide "la calidad del entrenamiento": mide qué tan bien **ordena** el modelo a
+  pacientes que **no vio**. Tampoco cuenta aciertos (eso es la exactitud); usa las probabilidades.
+- **Proyecto:** RF AUC de CV 0.8006 vs prueba 0.7995; RL 0.7918 vs 0.7888. Que casi coincidan
+  confirma que la CV estimó bien el desempeño con pacientes nuevos.
+
 ### 2.3 Fuga de datos (data leakage)
 
 **Fuga de datos** = información de validación o prueba que entra al proceso de entrenamiento y

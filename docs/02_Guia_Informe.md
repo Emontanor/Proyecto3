@@ -120,10 +120,29 @@ mantuvo en 50.5/49.5."*
 ### III. Metodología
 
 **A. Diseño experimental.** División estratificada 80/20 (54,852 / 13,713), semilla fija,
-misma división para todos los métodos. Hiperparámetros con CV estratificada de 5 particiones
-optimizando ROC-AUC. Estandarización ajustada solo con el entrenamiento (pipeline). Métricas:
-exactitud, precisión, sensibilidad, F1, ROC-AUC. Comparación estadística: IC bootstrap 95%
-(1000 remuestreos) y prueba de McNemar.
+misma división para todos los métodos. Estandarización ajustada solo con el entrenamiento
+(pipeline). Métricas: exactitud, precisión, sensibilidad, F1, ROC-AUC. Comparación
+estadística: IC bootstrap 95% (1000 remuestreos) y prueba de McNemar.
+
+**Selección de hiperparámetros (indispensable explicarlo).** Escribir un párrafo con:
+
+- Los hiperparámetros se eligieron con búsqueda en malla (`GridSearchCV`) y validación cruzada
+  estratificada de 5 particiones **dentro del conjunto de entrenamiento**, optimizando ROC-AUC.
+  Las mismas 5 particiones se usaron para todas las combinaciones.
+- El conjunto de prueba **no participó** en la selección; se usó una sola vez al final.
+- Mallas: RF 2 × 3 × 3 = 18 combinaciones (90 entrenamientos); RL 7 valores de $C$ en escala
+  logarítmica de $10^{-4}$ a $10^{2}$ (35 entrenamientos). Justificación de los candidatos:
+  cubrir desde modelos muy restringidos hasta casi sin restricción; escala logarítmica para $C$
+  porque su efecto es multiplicativo.
+- La mejor combinación se reentrenó con todo el entrenamiento.
+- En K-Means, $k$ se eligió con codo y silueta, porque no hay etiquetas para la CV.
+
+Frase sugerida: *"Hyperparameters were selected by grid search with stratified 5-fold
+cross-validation on the training set, maximizing ROC-AUC; the test set was used only once,
+for the final evaluation."* (traducir si el informe va en español).
+
+En Resultados, mencionar que el AUC de CV y el de prueba casi coinciden (RF 0.8006 vs 0.7995;
+RL 0.7918 vs 0.7888), lo que confirma que la evaluación es honesta.
 
 **B. Random Forest.** Ensamble de árboles CART con muestras bootstrap y subconjuntos aleatorios
 de variables; impureza de Gini (Ec. 1); probabilidad = promedio de los árboles. Malla: árboles
